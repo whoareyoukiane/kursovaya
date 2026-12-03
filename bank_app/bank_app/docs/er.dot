@@ -1,0 +1,52 @@
+digraph ER {
+  rankdir=LR; fontname="Helvetica"; nodesep=0.6; ranksep=1.1;
+  node [shape=plain fontname="Helvetica" fontsize=11];
+  edge [fontname="Helvetica" fontsize=10 arrowhead=crow arrowtail=none dir=both arrowtail=tee];
+
+  users [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0d6efd"><font color="white"><b>users</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr>
+    <tr><td align="left">email (UNIQUE)</td></tr>
+    <tr><td align="left">full_name</td></tr>
+    <tr><td align="left">password_hash</td></tr>
+    <tr><td align="left">role (client|admin)</td></tr>
+    <tr><td align="left">is_active</td></tr>
+    <tr><td align="left">created_at</td></tr></table>>];
+
+  accounts [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#198754"><font color="white"><b>accounts</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr>
+    <tr><td align="left"><b>FK</b> user_id → users.id</td></tr>
+    <tr><td align="left">number (UNIQUE, 20)</td></tr>
+    <tr><td align="left">name</td></tr>
+    <tr><td align="left">balance_kop (≥ 0)</td></tr>
+    <tr><td align="left">is_closed</td></tr>
+    <tr><td align="left">created_at</td></tr></table>>];
+
+  transactions [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#fd7e14"><font color="white"><b>transactions</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr>
+    <tr><td align="left">kind (deposit|withdraw|transfer|loan)</td></tr>
+    <tr><td align="left"><b>FK</b> from_account_id → accounts.id</td></tr>
+    <tr><td align="left"><b>FK</b> to_account_id → accounts.id</td></tr>
+    <tr><td align="left">amount_kop (&gt; 0)</td></tr>
+    <tr><td align="left">description</td></tr>
+    <tr><td align="left">created_at</td></tr></table>>];
+
+  loans [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#6f42c1"><font color="white"><b>loan_applications</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr>
+    <tr><td align="left"><b>FK</b> user_id → users.id</td></tr>
+    <tr><td align="left"><b>FK</b> account_id → accounts.id</td></tr>
+    <tr><td align="left">amount_kop, term_months (3..120)</td></tr>
+    <tr><td align="left">purpose</td></tr>
+    <tr><td align="left">status (pending|approved|rejected)</td></tr>
+    <tr><td align="left">admin_comment</td></tr>
+    <tr><td align="left">created_at, decided_at</td></tr></table>>];
+
+  users -> accounts [label="1 : N"];
+  users -> loans [label="1 : N"];
+  accounts -> transactions [label="1 : N (from)"];
+  accounts -> transactions [label="1 : N (to)"];
+  accounts -> loans [label="1 : N"];
+}

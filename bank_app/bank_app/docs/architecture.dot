@@ -1,0 +1,14 @@
+digraph A {
+  rankdir=LR; fontname="Helvetica"; node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11 fillcolor="#e7f1ff"];
+  edge [fontname="Helvetica" fontsize=10];
+  browser [label="Браузер\nSPA: HTML + JS + Bootstrap"];
+  subgraph cluster_srv { label="Сервер (FastAPI + Uvicorn)"; style="rounded,dashed"; fontname="Helvetica";
+    routers [label="Роутеры (REST API)\nauth · accounts · transfers · loans · admin"];
+    deps [label="Зависимости\nJWT-аутентификация, роли" fillcolor="#fff3cd"];
+    schemas [label="Pydantic-схемы\nвалидация данных" fillcolor="#fff3cd"];
+    orm [label="SQLAlchemy ORM\nмодели и транзакции" fillcolor="#d1e7dd"];
+  }
+  db [label="БД\nSQLite / PostgreSQL" shape=cylinder fillcolor="#f8d7da"];
+  browser -> routers [label="HTTPS, JSON\nAuthorization: Bearer"];
+  routers -> deps; routers -> schemas; routers -> orm; orm -> db [label="SQL"];
+}
